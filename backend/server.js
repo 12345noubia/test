@@ -2,8 +2,13 @@ import express from 'express';
 import cors from 'cors';
 import axios from 'axios';
 import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
 
 dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
 const PORT = process.env.PORT || 5001;
@@ -284,13 +289,17 @@ app.get('/api/mangadex/random', async (req, res) => {
   }
 });
 
+// Serve frontend static files
+const distPath = path.join(__dirname, '../frontend/dist');
+app.use(express.static(distPath));
+
 // Health check
 app.get('/health', (req, res) => {
   res.json({ status: 'Server is running', mode: NODE_ENV });
 });
 
-// Root endpoint
-app.get('/', (req, res) => {
+// Root endpoint - return API documentation if requested
+app.get('/api', (req, res) => {
   res.json({ 
     message: 'Manga Reader API',
     version: '1.0.0',
@@ -307,9 +316,14 @@ app.get('/', (req, res) => {
   });
 });
 
-// 404 handler
-app.use((req, res) => {
-  res.status(404).json({ error: 'Endpoint not found' });
+// SPA fallback: serve index.html for non-API routes
+app.get('*', (req, res) => {
+  if (!req.path.startsWith('/api')) {
+    res.sendFile(path.join(distPath, 'index.html'));
+  } else {
+    res.status(404).json({ error: 'Endpoint not found' });
+  }
+});
 });
 
 // Error handler
