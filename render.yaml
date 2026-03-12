@@ -4,11 +4,10 @@ services:
     env: node
     plan: free
     region: oregon
-    buildCommand: npm install && cd frontend && npm install && npm run build && cd ../backend && npm install
-    startCommand: npm start
-    rootDir: backend
+    buildCommand: cd frontend && npm install && npm run build && cd ../backend && npm install
+    startCommand: cd backend && npm start
     envVars:
       - key: NODE_ENV
         value: production
       - key: PORT
-        value: 5001
+        value: 10000

@@ -14,26 +14,9 @@ const app = express();
 const PORT = process.env.PORT || 5001;
 const NODE_ENV = process.env.NODE_ENV || 'development';
 
-// Parse allowed origins from environment variable or use defaults
-const getAllowedOrigins = () => {
-  const defaultOrigins = [
-    'http://localhost:5173',
-    'http://localhost:5174',
-    'http://127.0.0.1:5173',
-    'http://127.0.0.1:5174'
-  ];
-
-  if (process.env.FRONTEND_URL) {
-    const envOrigins = process.env.FRONTEND_URL.split(',').map(url => url.trim());
-    return [...defaultOrigins, ...envOrigins];
-  }
-
-  return defaultOrigins;
-};
-
-// CORS configuration
+// CORS configuration - allow all origins (frontend served from same domain)
 app.use(cors({
-  origin: getAllowedOrigins(),
+  origin: true,
   methods: ['GET', 'POST'],
   credentials: true
 }));
